@@ -1,0 +1,20 @@
+{
+  "id": "case-001",
+  "patient": "Anonymous A",
+  "age": 34,
+  "sex": "F",
+  "createdAt": "2026-05-12T09:30:00Z",
+  "diagnosis": "Early occlusal caries, mild gingivitis.",
+  "mode": "natural",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "16", "condition": "caries_early", "severity": 1, "shade": "A2", "notes": "White-spot lesion on mesial pit." },
+    { "fdi": "26", "condition": "caries_early", "severity": 1, "shade": "A2" },
+    { "fdi": "36", "condition": "filling", "severity": 1, "notes": "Composite, 2024." }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "gingivitis", "severity": 1 },
+    { "arch": "lower", "condition": "healthy", "severity": 0 }
+  ],
+  "notes": "Reinforce interdental cleaning. Recall 6 months."
+}

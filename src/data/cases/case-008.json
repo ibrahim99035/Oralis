@@ -1,0 +1,25 @@
+{
+  "id": "case-008",
+  "patient": "Anonymous H",
+  "age": 55,
+  "sex": "M",
+  "createdAt": "2025-10-10T09:00:00Z",
+  "diagnosis": "Multiple missing posteriors. Candidate for partial denture.",
+  "mode": "both",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "16", "condition": "missing" },
+    { "fdi": "17", "condition": "missing" },
+    { "fdi": "26", "condition": "missing" },
+    { "fdi": "27", "condition": "missing" },
+    { "fdi": "36", "condition": "missing" },
+    { "fdi": "46", "condition": "missing" },
+    { "fdi": "15", "condition": "crown", "severity": 1 },
+    { "fdi": "25", "condition": "filling", "severity": 1 }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "gingivitis", "severity": 1 },
+    { "arch": "lower", "condition": "recession", "severity": 2 }
+  ],
+  "notes": "Discuss removable partial vs implant-supported bridge."
+}

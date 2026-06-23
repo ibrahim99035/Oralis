@@ -1,0 +1,20 @@
+{
+  "id": "case-006",
+  "patient": "Anonymous F",
+  "age": 62,
+  "sex": "M",
+  "createdAt": "2025-12-14T10:00:00Z",
+  "diagnosis": "Implant-supported single crown #46. Adjacent crown #47.",
+  "mode": "natural",
+  "arch": "lower",
+  "teeth": [
+    { "fdi": "46", "condition": "implant", "severity": 1, "notes": "Ti implant, 2023." },
+    { "fdi": "47", "condition": "crown", "severity": 1, "shade": "A3" },
+    { "fdi": "36", "condition": "filling", "severity": 1 }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "healthy", "severity": 0 },
+    { "arch": "lower", "condition": "healthy", "severity": 0 }
+  ],
+  "notes": "Maintenance recall in 6 months."
+}

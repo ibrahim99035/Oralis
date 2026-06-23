@@ -1,0 +1,25 @@
+{
+  "id": "case-004",
+  "patient": "Anonymous D",
+  "age": 71,
+  "sex": "M",
+  "createdAt": "2026-02-09T08:45:00Z",
+  "diagnosis": "Full upper denture with denture stomatitis.",
+  "mode": "denture",
+  "arch": "upper",
+  "teeth": [
+    { "fdi": "18", "condition": "missing" }, { "fdi": "17", "condition": "missing" },
+    { "fdi": "16", "condition": "missing" }, { "fdi": "15", "condition": "missing" },
+    { "fdi": "14", "condition": "missing" }, { "fdi": "13", "condition": "missing" },
+    { "fdi": "12", "condition": "missing" }, { "fdi": "11", "condition": "missing" },
+    { "fdi": "21", "condition": "missing" }, { "fdi": "22", "condition": "missing" },
+    { "fdi": "23", "condition": "missing" }, { "fdi": "24", "condition": "missing" },
+    { "fdi": "25", "condition": "missing" }, { "fdi": "26", "condition": "missing" },
+    { "fdi": "27", "condition": "missing" }, { "fdi": "28", "condition": "missing" }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "stomatitis", "severity": 2, "notes": "Erythema under denture base." },
+    { "arch": "lower", "condition": "healthy", "severity": 0 }
+  ],
+  "notes": "Antifungal therapy + denture hygiene protocol."
+}

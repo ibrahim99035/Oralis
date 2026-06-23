@@ -1,0 +1,23 @@
+{
+  "id": "case-003",
+  "patient": "Anonymous C",
+  "age": 58,
+  "sex": "F",
+  "createdAt": "2026-03-18T11:00:00Z",
+  "diagnosis": "Chronic periodontitis with recession.",
+  "mode": "natural",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "11", "condition": "wear", "severity": 2 },
+    { "fdi": "21", "condition": "wear", "severity": 2 },
+    { "fdi": "31", "condition": "wear", "severity": 2 },
+    { "fdi": "41", "condition": "wear", "severity": 2 },
+    { "fdi": "37", "condition": "missing" },
+    { "fdi": "47", "condition": "missing" }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "periodontitis", "severity": 3 },
+    { "arch": "lower", "condition": "recession", "severity": 3 }
+  ],
+  "notes": "Refer to periodontist. Consider scaling & root planing."
+}

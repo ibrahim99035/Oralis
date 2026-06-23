@@ -1,0 +1,22 @@
+{
+  "id": "case-002",
+  "patient": "Anonymous B",
+  "age": 47,
+  "sex": "M",
+  "createdAt": "2026-04-22T14:10:00Z",
+  "diagnosis": "Moderate-to-advanced caries, multiple quadrants.",
+  "mode": "natural",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "17", "condition": "caries_advanced", "severity": 3, "shade": "C3", "notes": "Pulp involvement suspected." },
+    { "fdi": "15", "condition": "caries_moderate", "severity": 2 },
+    { "fdi": "24", "condition": "caries_moderate", "severity": 2 },
+    { "fdi": "46", "condition": "caries_advanced", "severity": 3 },
+    { "fdi": "36", "condition": "filling", "severity": 1 }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "gingivitis", "severity": 2 },
+    { "arch": "lower", "condition": "gingivitis", "severity": 2 }
+  ],
+  "notes": "Schedule endo eval for 17. Restorations for 15, 24, 46."
+}

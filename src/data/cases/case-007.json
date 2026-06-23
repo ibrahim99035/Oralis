@@ -1,0 +1,23 @@
+{
+  "id": "case-007",
+  "patient": "Anonymous G",
+  "age": 40,
+  "sex": "F",
+  "createdAt": "2025-11-02T13:15:00Z",
+  "diagnosis": "Severe attrition from bruxism. Anterior fracture.",
+  "mode": "natural",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "11", "condition": "fracture", "severity": 3, "notes": "Incisal-edge chip." },
+    { "fdi": "21", "condition": "wear", "severity": 3 },
+    { "fdi": "13", "condition": "wear", "severity": 2 },
+    { "fdi": "23", "condition": "wear", "severity": 2 },
+    { "fdi": "33", "condition": "wear", "severity": 2 },
+    { "fdi": "43", "condition": "wear", "severity": 2 }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "healthy", "severity": 0 },
+    { "arch": "lower", "condition": "healthy", "severity": 0 }
+  ],
+  "notes": "Fabricate occlusal splint. Composite build-up 11."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "case-005",
+  "patient": "Anonymous E",
+  "age": 29,
+  "sex": "F",
+  "createdAt": "2026-01-30T16:20:00Z",
+  "diagnosis": "Generalised calculus & biofilm accumulation.",
+  "mode": "natural",
+  "arch": "both",
+  "teeth": [
+    { "fdi": "31", "condition": "calculus", "severity": 3 },
+    { "fdi": "32", "condition": "calculus", "severity": 3 },
+    { "fdi": "41", "condition": "calculus", "severity": 3 },
+    { "fdi": "42", "condition": "calculus", "severity": 2 }
+  ],
+  "gingiva": [
+    { "arch": "upper", "condition": "biofilm", "severity": 2 },
+    { "arch": "lower", "condition": "gingivitis", "severity": 2 }
+  ],
+  "notes": "Full-mouth scaling. OHI."
+}
