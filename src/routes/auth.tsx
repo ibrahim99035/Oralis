@@ -42,8 +42,26 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+
+        const { data: profile, error: profileErr } = await supabase
+          .from("dentists")
+          .select("is_active")
+          .eq("id", authData.user.id)
+          .single();
+
+        if (profileErr) {
+          // If no profile yet, maybe signout and throw, or let it pass if they are registering
+          await supabase.auth.signOut();
+          throw new Error("Clinician profile not found.");
+        }
+
+        if (profile && !profile.is_active) {
+          await supabase.auth.signOut();
+          throw new Error("Your account has been deactivated. Please contact an admin.");
+        }
+
         toast.success("Welcome back");
         navigate({ to: "/" });
       } else {

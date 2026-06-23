@@ -44,7 +44,7 @@ supabase/
   migrations/                     # SQL migrations, applied in order
 
 ## Data model (current Supabase schema)
-Tables: dentists, patients, teeth, tooth_notes, visits, treatments
+Tables: dentists, patients, teeth, tooth_notes, visits, treatments, documents, audit_logs
 - Roles live on `dentists.role`: admin | dentist | assistant
 - A `has_role()` security-definer function backs RLS policy checks
 - New auth user -> trigger creates a `dentists` row (default role: dentist)
@@ -63,9 +63,9 @@ conditions.)
 
 ## Known gaps / priorities (see full requirements doc if available)
 Tier 1 (core, in progress): patients, visits (open/close + lock-on-close),
-tooth charting (needs surfaces_affected + mobility_grade fields added),
-treatments, append-only notes, auth/roles (done), persistence (done).
-Tier 2: documents/attachments, audit logs, admin stats.
+tooth charting (surfaces_affected + mobility_grade), treatments, append-only notes, 
+auth/roles (done), persistence (done), documents/attachments (done), audit logs (done), admin stats (done).
+Tier 2: Reporting, advanced filtering, export to PDF.
 Tier 3 (deprioritized): 3D photorealism/GLB models — this is a charting
 tool, not a visualization showcase; a clear, correctly-arranged schematic
 is sufficient. Do not add GLB models or PBR/texture work unless explicitly

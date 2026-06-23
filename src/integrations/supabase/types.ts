@@ -332,9 +332,116 @@ export type Database = {
           },
         ]
       }
+      documents: {
+        Row: {
+          id: string
+          patient_id: string
+          tooth_id: string | null
+          uploaded_by: string
+          file_path: string
+          file_name: string
+          mime_type: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          patient_id: string
+          tooth_id?: string | null
+          uploaded_by: string
+          file_path: string
+          file_name: string
+          mime_type: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          patient_id?: string
+          tooth_id?: string | null
+          uploaded_by?: string
+          file_path?: string
+          file_name?: string
+          mime_type?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_tooth_id_fkey"
+            columns: ["tooth_id"]
+            isOneToOne: false
+            referencedRelation: "teeth"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "dentists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          id: string
+          actor_id: string | null
+          action: string
+          entity_type: string
+          entity_id: string
+          metadata: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          actor_id?: string | null
+          action: string
+          entity_type: string
+          entity_id: string
+          metadata?: Json | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          actor_id?: string | null
+          action?: string
+          entity_type?: string
+          entity_id?: string
+          metadata?: Json | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "dentists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      condition_stats: {
+        Row: {
+          condition: string
+          count: number
+        }
+        Insert: {
+          condition?: string
+          count?: number
+        }
+        Update: {
+          condition?: string
+          count?: number
+        }
+        Relationships: []
+      }
     }
     Functions: {
       current_role: {

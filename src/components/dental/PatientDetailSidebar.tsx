@@ -6,10 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { toast } from "sonner";
 
 export function PatientDetailSidebar({ patientId }: { patientId: string }) {
   const queryClient = useQueryClient();
   const [complaint, setComplaint] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const { data: patient } = useQuery({
     queryKey: ["patient", patientId],
@@ -18,6 +20,102 @@ export function PatientDetailSidebar({ patientId }: { patientId: string }) {
       if (error) throw error;
       return data;
     },
+  });
+
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data: dentist } = await supabase.from("dentists").select("*").eq("id", user.id).single();
+      return { user, dentist };
+    }
+  });
+
+  const currentUserRole = user?.dentist?.role;
+  const currentDentistId = user?.dentist?.id;
+
+  const { data: documents } = useQuery({
+    queryKey: ["documents", patientId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("documents")
+        .select(`
+          *,
+          dentists(full_name)
+        `)
+        .eq("patient_id", patientId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+      const filePath = `${patientId}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("patient-documents")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { error: dbError } = await supabase
+        .from("documents")
+        .insert({
+          patient_id: patientId,
+          uploaded_by: currentDentistId!,
+          file_path: filePath,
+          file_name: file.name,
+          mime_type: file.type,
+        });
+
+      if (dbError) throw dbError;
+
+      toast.success("Document uploaded successfully");
+      queryClient.invalidateQueries({ queryKey: ["documents", patientId] });
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload document");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const viewFile = async (doc: any) => {
+    try {
+      const { data, error } = await supabase.storage
+        .from("patient-documents")
+        .createSignedUrl(doc.file_path, 60);
+
+      if (error) throw error;
+      if (data?.signedUrl) {
+        window.open(data.signedUrl, "_blank");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to view document");
+    }
+  };
+
+  const deleteFileMutation = useMutation({
+    mutationFn: async (doc: any) => {
+      await supabase.storage.from("patient-documents").remove([doc.file_path]);
+      const { error } = await supabase.from("documents").delete().eq("id", doc.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Document deleted successfully");
+      queryClient.invalidateQueries({ queryKey: ["documents", patientId] });
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to delete document");
+    }
   });
 
   const { data: visits } = useQuery({
@@ -146,6 +244,62 @@ export function PatientDetailSidebar({ patientId }: { patientId: string }) {
             </Button>
           </div>
         )}
+      </div>
+
+      {/* Attachments Section */}
+      <div className="p-4 border-b border-border flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium">Attachments</h3>
+          {currentUserRole !== "assistant" && (
+            <label className="cursor-pointer text-xs text-primary hover:underline font-medium">
+              Upload File
+              <input
+                type="file"
+                className="hidden"
+                disabled={uploading}
+                onChange={uploadFile}
+              />
+            </label>
+          )}
+        </div>
+        {uploading && <div className="text-xs text-muted-foreground">Uploading...</div>}
+        <div className="space-y-2 max-h-48 overflow-y-auto">
+          {documents?.map((doc) => {
+            const canDelete = currentUserRole === "admin" || doc.uploaded_by === currentDentistId;
+            return (
+              <div key={doc.id} className="flex items-center justify-between rounded-md bg-muted/40 p-2 text-xs">
+                <button
+                  onClick={() => viewFile(doc)}
+                  className="flex-1 text-left truncate font-medium text-primary hover:underline mr-2"
+                  title={doc.file_name}
+                >
+                  {doc.file_name}
+                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[10px] text-muted-foreground" title={`Uploaded by ${doc.dentists?.full_name}`}>
+                    {doc.dentists?.full_name?.split(" ")[0]}
+                  </span>
+                  {canDelete && (
+                    <button
+                      onClick={() => {
+                        if (confirm("Are you sure you want to delete this document?")) {
+                          deleteFileMutation.mutate(doc);
+                        }
+                      }}
+                      className="text-destructive hover:underline text-[10px]"
+                      disabled={deleteFileMutation.isPending}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          {!documents?.length && (
+            <div className="text-xs text-muted-foreground">No documents uploaded.</div>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 p-4 overflow-y-auto">

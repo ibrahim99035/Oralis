@@ -56,3 +56,26 @@ This document serves as a local memory report of the Patient Management screens 
 ## Notes for Future Reference
 - **Routing**: TanStack file-based routing requires `bun run dev` to pick up the newly created routes and generate `src/routeTree.gen.ts`. The `_authenticated/index.tsx` was modified to throw a `redirect` to `/patients`.
 - **Database Consistency**: When an open visit exists, any note added tags the `visit_id`. Any edits to tooth conditions immediately mutate the baseline state and append a history row.
+
+## 7. Documents / Attachments
+- **Storage:** Supabase Storage bucket `patient-documents` holds physical files.
+- **Table:** `documents` maps files to `patient_id` and optionally `tooth_id`, tracking the uploading `dentist`.
+- **UI:** 
+  - `PatientDetailSidebar.tsx` has a patient-level attachments section.
+  - `RightPanel.tsx` has a tooth-level attachments section.
+- **RLS Restrictions:** Dentists can only upload/read/delete documents for their own patients. Admins can view/delete all. Assistants can view but not upload/delete.
+
+## 8. Audit Logs
+- **Table:** `audit_logs`
+- **Features:** Append-only log tracking system events mapped to entities (e.g. `patient.create`, `patient.update`, `visit.open`, `visit.close`, `treatment.status_change`, `dentist.activate`).
+- **Triggers:** Implemented highly robust PostgreSQL triggers (e.g., `audit_patient_changes`, `audit_visit_changes`, `audit_treatment_changes`, `audit_dentist_changes`) that automatically generate JSON `metadata` capturing before/after states at the DB level.
+- **UI:** Visible strictly to Admins under the new Admin Dashboard, filterable by Actor and Action.
+
+## 9. Admin Dashboard & Dentist Management
+- **File:** `src/routes/_authenticated/admin.tsx`
+- **Features:** 
+  - **Stats Engine:** Shows total patients, rolling weekly/monthly visit counts, active clinicians, and top 5 tooth conditions (via `condition_stats` view).
+  - **Clinician Directory:** Lists all system users, allows toggling `is_active` status.
+  - **Creation Form:** Allows admins to provision new accounts with specific roles.
+- **Deactivation Security:** Toggling a dentist to inactive triggers `sync_dentist_active_status()` in Postgres, which hard-updates `auth.users.banned_until` to year 3000, enforcing a ban at the Supabase Auth layer. This absolutely prevents API calls or logins.
+- **Protection:** Access is gated by `current_role` RPC check in TanStack `beforeLoad` and protected by RLS queries on the backend.

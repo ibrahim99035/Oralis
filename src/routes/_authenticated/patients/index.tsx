@@ -41,13 +41,28 @@ function PatientList() {
     return p.full_name.toLowerCase().includes(lower) || (p.phone && p.phone.toLowerCase().includes(lower));
   });
 
+  const { data: role } = useQuery({
+    queryKey: ["userRole"],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("current_role");
+      return data;
+    },
+  });
+
   return (
     <div className="flex h-full w-full flex-col bg-background p-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-foreground">Patients</h1>
-        <Button asChild>
-          <Link to="/patients/new">Add patient</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          {role === "admin" && (
+            <Button variant="outline" asChild>
+              <Link to="/admin">Admin Panel</Link>
+            </Button>
+          )}
+          <Button asChild>
+            <Link to="/patients/new">Add patient</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="mb-6 flex items-center gap-4">
