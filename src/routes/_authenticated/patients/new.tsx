@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/patients/new")({
   component: NewPatient,
@@ -41,7 +42,15 @@ function NewPatient() {
       return data;
     },
     onSuccess: (data) => {
+      toast.success("Patient created successfully");
+      setFullName("");
+      setPhone("");
+      setDob("");
+      setMedicalAlerts("");
       navigate({ to: `/patients/${data.id}` });
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to create patient");
     },
   });
 

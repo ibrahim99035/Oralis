@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import type { DentalCase, ToothData } from "@/types/dental";
-import { cases as seededCases } from "@/data/cases";
 
 export type ViewMode = "natural" | "denture" | "both";
 export type ArchMode = "upper" | "lower" | "both";
@@ -26,15 +25,15 @@ interface DentalState {
 }
 
 export const useDentalStore = create<DentalState>((set, get) => ({
-  cases: seededCases,
-  activeCaseId: seededCases[0]?.id ?? null,
+  cases: [],
+  activeCaseId: null,
   selectedFdi: null,
   mode: "natural",
   arch: "both",
   search: "",
   sidebarOpen: true,
 
-  setActiveCase: (id) => set({ activeCaseId: id, selectedFdi: null }),
+  setActiveCase: (id) => set((s) => s.activeCaseId === id ? {} : { activeCaseId: id, selectedFdi: null }),
   selectTooth: (fdi) => set({ selectedFdi: fdi }),
   setMode: (mode) => set({ mode }),
   setArch: (arch) => set({ arch }),
@@ -50,7 +49,13 @@ export const useDentalStore = create<DentalState>((set, get) => ({
       ),
     })),
 
-  addCase: (c) => set((s) => ({ cases: [c, ...s.cases], activeCaseId: c.id })),
+  addCase: (c) => set((s) => {
+    const exists = s.cases.some((item) => item.id === c.id);
+    const newCases = exists
+      ? s.cases.map((item) => item.id === c.id ? c : item)
+      : [c, ...s.cases];
+    return { cases: newCases, activeCaseId: c.id };
+  }),
 
   importJson: (json) => {
     try {

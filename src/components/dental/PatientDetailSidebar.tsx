@@ -62,6 +62,7 @@ export function PatientDetailSidebar({ patientId }: { patientId: string }) {
     onSuccess: () => {
       setComplaint("");
       queryClient.invalidateQueries({ queryKey: ["visits", patientId] });
+      queryClient.invalidateQueries({ queryKey: ["openVisit", patientId] });
     },
   });
 
@@ -78,6 +79,7 @@ export function PatientDetailSidebar({ patientId }: { patientId: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["visits", patientId] });
+      queryClient.invalidateQueries({ queryKey: ["openVisit", patientId] });
     },
   });
 

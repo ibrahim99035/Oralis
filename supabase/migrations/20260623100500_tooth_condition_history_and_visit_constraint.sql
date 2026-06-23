@@ -14,11 +14,14 @@ CREATE TABLE public.tooth_condition_history (
 
 ALTER TABLE public.tooth_condition_history ENABLE ROW LEVEL SECURITY;
 
+GRANT SELECT, INSERT ON public.tooth_condition_history TO authenticated;
+GRANT ALL ON public.tooth_condition_history TO service_role;
+
 CREATE POLICY "Dentists can view history" ON public.tooth_condition_history
     FOR SELECT USING (
-        has_role('admin') OR
-        has_role('assistant') OR
-        (has_role('dentist') AND EXISTS (
+        has_role(auth.uid(), 'admin') OR
+        has_role(auth.uid(), 'assistant') OR
+        (has_role(auth.uid(), 'dentist') AND EXISTS (
             SELECT 1 FROM public.teeth t
             JOIN public.patients p ON t.patient_id = p.id
             WHERE t.id = tooth_condition_history.tooth_id AND p.dentist_id = auth.uid()
@@ -27,8 +30,8 @@ CREATE POLICY "Dentists can view history" ON public.tooth_condition_history
 
 CREATE POLICY "Dentists can insert history" ON public.tooth_condition_history
     FOR INSERT WITH CHECK (
-        has_role('admin') OR
-        (has_role('dentist') AND EXISTS (
+        has_role(auth.uid(), 'admin') OR
+        (has_role(auth.uid(), 'dentist') AND EXISTS (
             SELECT 1 FROM public.teeth t
             JOIN public.patients p ON t.patient_id = p.id
             WHERE t.id = tooth_condition_history.tooth_id AND p.dentist_id = auth.uid()

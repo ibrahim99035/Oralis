@@ -90,7 +90,7 @@ function PatientList() {
                 return (
                   <tr key={p.id} className="transition-colors hover:bg-muted/50">
                     <td className="px-4 py-3 font-medium">
-                      <Link to={`/patients/${p.id}`} className="text-primary hover:underline">
+                      <Link to="/patients/$patientId" params={{ patientId: p.id }} className="text-primary hover:underline">
                         {p.full_name}
                       </Link>
                       {p.is_archived && (
