@@ -63,7 +63,7 @@ function AuthPage() {
         }
 
         toast.success("Welcome back");
-        navigate({ to: "/" });
+        navigate({ to: "/clinic" });
       } else {
         const { error } = await supabase.auth.signUp({
           email,

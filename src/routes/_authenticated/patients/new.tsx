@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useClinicStore } from "@/store/clinic-store";
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ function NewPatient() {
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
   const [medicalAlerts, setMedicalAlerts] = useState("");
+  const activeClinicId = useClinicStore((s) => s.activeClinicId);
 
   const createPatient = useMutation({
     mutationFn: async () => {
@@ -34,6 +36,7 @@ function NewPatient() {
           dob: dob || null,
           medical_alerts: medicalAlerts || null,
           dentist_id: dentist?.id || user.user?.id,
+          clinic_id: activeClinicId,
         })
         .select("id")
         .single();

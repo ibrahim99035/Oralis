@@ -1,9 +1,18 @@
 import { useDentalStore, activeCase } from "@/store/dental-store";
+import { useClinicStore } from "@/store/clinic-store";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Download, LogOut } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Download, LogOut, Building2, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, Link, useLocation } from "@tanstack/react-router";
 
 const MODES = [
   { id: "natural", label: "Natural" },
@@ -24,6 +33,14 @@ export function TopBar() {
   const setArch = useDentalStore((s) => s.setArch);
   const current = useDentalStore(activeCase);
   const navigate = useNavigate();
+
+  const location = useLocation();
+  const isPatientChart = /^\/patients\/[^/]+$/.test(location.pathname);
+
+  const clinics = useClinicStore((s) => s.clinics);
+  const activeClinicId = useClinicStore((s) => s.activeClinicId);
+  const setActiveClinic = useClinicStore((s) => s.setActiveClinic);
+  const currentClinic = clinics.find((c) => c.id === activeClinicId);
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -50,24 +67,70 @@ export function TopBar() {
           </svg>
         </div>
         <div className="leading-tight">
-          <div className="text-sm font-semibold tracking-tight">DentalViz 3D</div>
+          <div className="text-sm font-semibold tracking-tight">Oralis</div>
           <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Clinical visualization
+            Dental Clinic
           </div>
         </div>
+
+        {/* Clinic Switcher */}
+        {clinics.length > 1 && (
+          <>
+            <div className="mx-2 h-6 w-px bg-border" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-1.5 text-xs font-normal">
+                  <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                  {currentClinic?.name || "Select clinic"}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuLabel>Switch Clinic</DropdownMenuLabel>
+                {clinics.map((clinic) => (
+                  <DropdownMenuItem
+                    key={clinic.id}
+                    onClick={() => setActiveClinic(clinic.id)}
+                    className={clinic.id === activeClinicId ? "bg-accent" : ""}
+                  >
+                    <Building2 className="mr-2 h-4 w-4" />
+                    {clinic.name}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/clinic/new">
+                    <Building2 className="mr-2 h-4 w-4" />
+                    New Clinic
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
       </div>
 
-      <div className="flex items-center gap-2">
-        <SegGroup label="Mode" value={mode} options={MODES} onChange={setMode} />
-        <div className="mx-2 h-6 w-px bg-border" />
-        <SegGroup label="Arch" value={arch} options={ARCHES} onChange={setArch} />
-      </div>
+      {isPatientChart && (
+        <div className="flex items-center gap-2">
+          <SegGroup label="Mode" value={mode} options={MODES} onChange={setMode} />
+          <div className="mx-2 h-6 w-px bg-border" />
+          <SegGroup label="Arch" value={arch} options={ARCHES} onChange={setArch} />
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" onClick={exportJson} disabled={!current}>
-          <Download className="mr-1.5 h-3.5 w-3.5" />
-          Export JSON
-        </Button>
+        {currentClinic && (
+          <Button size="sm" variant="ghost" asChild>
+            <Link to="/clinic/settings">
+              <Settings className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        )}
+        {isPatientChart && (
+          <Button size="sm" variant="secondary" onClick={exportJson} disabled={!current}>
+            <Download className="mr-1.5 h-3.5 w-3.5" />
+            Export JSON
+          </Button>
+        )}
         <Button size="sm" variant="ghost" onClick={signOut} title="Sign out">
           <LogOut className="h-3.5 w-3.5" />
         </Button>

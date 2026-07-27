@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TopBar } from "@/components/dental/TopBar";
 import { RightPanel } from "@/components/dental/RightPanel";
 import { ToothChart } from "@/components/dental/ToothChart";
 import { Viewer3D } from "@/components/dental/Viewer3D";
@@ -65,8 +64,7 @@ function PatientDetailWorkspace() {
   }, [patientData, addCase, setActiveCase, patientId]);
 
   return (
-    <div className="flex h-screen w-full flex-col bg-background text-foreground">
-      <TopBar />
+    <div className="flex flex-1 flex-col bg-background text-foreground">
       <div className="flex min-h-0 flex-1">
         <PatientDetailSidebar patientId={patientId} />
         <main className="flex min-w-0 flex-1 flex-col">

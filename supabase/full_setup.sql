@@ -293,3 +293,54 @@ GRANT ALL ON public.tooth_condition_history TO service_role;
 CREATE UNIQUE INDEX single_open_visit_per_patient 
     ON public.visits (patient_id) 
     WHERE status = 'open';
+
+-- ============ MIGRATION 4: Multi-Tenancy (Clinics & Clinic Members) ============
+
+CREATE TABLE IF NOT EXISTS public.clinics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  plan_tier TEXT NOT NULL DEFAULT 'trial',
+  subscription_status TEXT NOT NULL DEFAULT 'active',
+  trial_ends_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '14 days'),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.clinics TO authenticated;
+GRANT ALL ON public.clinics TO service_role;
+ALTER TABLE public.clinics ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS public.clinic_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  clinic_id UUID NOT NULL REFERENCES public.clinics(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.dentists(id) ON DELETE CASCADE,
+  role public.app_role NOT NULL DEFAULT 'dentist',
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (clinic_id, user_id)
+);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.clinic_members TO authenticated;
+GRANT ALL ON public.clinic_members TO service_role;
+ALTER TABLE public.clinic_members ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.patients ADD COLUMN IF NOT EXISTS clinic_id UUID REFERENCES public.clinics(id) ON DELETE CASCADE;
+ALTER TABLE public.visits ADD COLUMN IF NOT EXISTS clinic_id UUID REFERENCES public.clinics(id) ON DELETE CASCADE;
+ALTER TABLE public.documents ADD COLUMN IF NOT EXISTS clinic_id UUID REFERENCES public.clinics(id) ON DELETE CASCADE;
+ALTER TABLE public.audit_logs ADD COLUMN IF NOT EXISTS clinic_id UUID REFERENCES public.clinics(id) ON DELETE CASCADE;
+
+CREATE OR REPLACE FUNCTION public.is_clinic_member(_user_id UUID, _clinic_id UUID)
+RETURNS BOOLEAN LANGUAGE SQL STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.clinic_members
+    WHERE user_id = _user_id AND clinic_id = _clinic_id AND is_active = true
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.has_clinic_role(_user_id UUID, _clinic_id UUID, _role public.app_role)
+RETURNS BOOLEAN LANGUAGE SQL STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.clinic_members
+    WHERE user_id = _user_id AND clinic_id = _clinic_id AND role = _role AND is_active = true
+  );
+$$;
+

@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      clinics: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          plan_tier: string
+          subscription_status: string
+          trial_ends_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          plan_tier?: string
+          subscription_status?: string
+          trial_ends_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          plan_tier?: string
+          subscription_status?: string
+          trial_ends_at?: string
+        }
+        Relationships: []
+      }
+      clinic_members: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_members_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinic_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "dentists"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       dentists: {
         Row: {
           created_at: string
@@ -43,6 +112,7 @@ export type Database = {
       }
       patients: {
         Row: {
+          clinic_id: string | null
           created_at: string
           dentist_id: string
           dob: string | null
@@ -55,6 +125,7 @@ export type Database = {
           sex: string | null
         }
         Insert: {
+          clinic_id?: string | null
           created_at?: string
           dentist_id: string
           dob?: string | null
@@ -67,6 +138,7 @@ export type Database = {
           sex?: string | null
         }
         Update: {
+          clinic_id?: string | null
           created_at?: string
           dentist_id?: string
           dob?: string | null

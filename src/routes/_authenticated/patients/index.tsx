@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { useClinicStore } from "@/store/clinic-store";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -14,9 +15,11 @@ export const Route = createFileRoute("/_authenticated/patients/")({
 function PatientList() {
   const [search, setSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const activeClinicId = useClinicStore((s) => s.activeClinicId);
 
   const { data: patients, isLoading } = useQuery({
-    queryKey: ["patients", showArchived],
+    queryKey: ["patients", activeClinicId, showArchived],
+    enabled: !!activeClinicId,
     queryFn: async () => {
       let q = supabase
         .from("patients")
@@ -25,7 +28,8 @@ function PatientList() {
           visits (
             opened_at
           )
-        `);
+        `)
+        .eq("clinic_id", activeClinicId!);
       if (!showArchived) {
         q = q.eq("is_archived", false);
       }

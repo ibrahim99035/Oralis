@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useClinicStore } from "@/store/clinic-store";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@supabase/supabase-js";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminDashboard() {
   const queryClient = useQueryClient();
+  const activeClinicId = useClinicStore((s) => s.activeClinicId);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -43,43 +45,50 @@ function AdminDashboard() {
 
   // Stats Queries
   const { data: totalPatients } = useQuery({
-    queryKey: ["totalPatientsCount"],
+    queryKey: ["totalPatientsCount", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
-      const { count } = await supabase.from("patients").select("*", { count: "exact", head: true });
+      const { count } = await supabase.from("patients").select("*", { count: "exact", head: true }).eq("clinic_id", activeClinicId!);
       return count || 0;
     }
   });
 
   const { data: activeDentists } = useQuery({
-    queryKey: ["activeDentistsCount"],
+    queryKey: ["activeDentistsCount", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
-      const { count } = await supabase.from("dentists").select("*", { count: "exact", head: true }).eq("is_active", true);
-      return count || 0;
+      const { data } = await supabase.from("clinic_members").select("user_id").eq("clinic_id", activeClinicId!).eq("is_active", true);
+      return data?.length || 0;
     }
   });
 
+  const db = supabase as any;
+
   const { data: weeklyVisits } = useQuery({
-    queryKey: ["weeklyVisitsCount"],
+    queryKey: ["weeklyVisitsCount", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
       const oneWeekAgo = new Date();
       oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-      const { count } = await supabase.from("visits").select("*", { count: "exact", head: true }).gte("opened_at", oneWeekAgo.toISOString());
+      const { count } = await db.from("visits").select("*", { count: "exact", head: true }).eq("clinic_id", activeClinicId!).gte("opened_at", oneWeekAgo.toISOString());
       return count || 0;
     }
   });
 
   const { data: monthlyVisits } = useQuery({
-    queryKey: ["monthlyVisitsCount"],
+    queryKey: ["monthlyVisitsCount", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
       const oneMonthAgo = new Date();
       oneMonthAgo.setDate(oneMonthAgo.getDate() - 30);
-      const { count } = await supabase.from("visits").select("*", { count: "exact", head: true }).gte("opened_at", oneMonthAgo.toISOString());
+      const { count } = await db.from("visits").select("*", { count: "exact", head: true }).eq("clinic_id", activeClinicId!).gte("opened_at", oneMonthAgo.toISOString());
       return count || 0;
     }
   });
 
   const { data: topConditions } = useQuery({
-    queryKey: ["topConditionsStats"],
+    queryKey: ["topConditionsStats", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
       const { data, error } = await supabase.from("condition_stats").select("*").limit(5);
       if (error) throw error;
@@ -87,21 +96,33 @@ function AdminDashboard() {
     }
   });
 
-  // Dentist list
+  // Clinic members list
   const { data: clinicians } = useQuery({
-    queryKey: ["dentists"],
+    queryKey: ["clinicMembers", activeClinicId],
+    enabled: !!activeClinicId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("dentists").select("*").order("full_name");
+      const { data, error } = await supabase
+        .from("clinic_members")
+        .select("user_id, role, is_active, dentists!inner(full_name, email, id)")
+        .eq("clinic_id", activeClinicId!)
+        .order("created_at");
       if (error) throw error;
-      return data;
+      return data?.map((m: any) => ({
+        id: m.user_id,
+        full_name: m.dentists?.full_name || "Unknown",
+        email: m.dentists?.email || "",
+        role: m.role,
+        is_active: m.is_active,
+      })) || [];
     }
   });
 
   // Audit Logs
   const { data: logs } = useQuery({
-    queryKey: ["auditLogs", selectedActor, selectedAction],
+    queryKey: ["auditLogs", activeClinicId, selectedActor, selectedAction],
+    enabled: !!activeClinicId,
     queryFn: async () => {
-      let q = supabase
+      let q = db
         .from("audit_logs")
         .select(`
           *,
@@ -109,6 +130,7 @@ function AdminDashboard() {
             full_name
           )
         `)
+        .eq("clinic_id", activeClinicId!)
         .order("created_at", { ascending: false });
 
       if (selectedActor !== "all") {
@@ -154,13 +176,21 @@ function AdminDashboard() {
 
       if (error) throw error;
 
+      // Add to current clinic as member
+      if (data?.user && activeClinicId) {
+        const { error: memberErr } = await supabase
+          .from("clinic_members")
+          .insert({ clinic_id: activeClinicId, user_id: data.user.id, role: roleSelection });
+        if (memberErr) console.error("Failed to add clinic member:", memberErr);
+      }
+
       toast.success(`Account for ${fullName} created successfully`);
       setEmail("");
       setPassword("");
       setFullName("");
       setRoleSelection("dentist");
-      queryClient.invalidateQueries({ queryKey: ["dentists"] });
-      queryClient.invalidateQueries({ queryKey: ["activeDentistsCount"] });
+      queryClient.invalidateQueries({ queryKey: ["clinicMembers", activeClinicId] });
+      queryClient.invalidateQueries({ queryKey: ["activeDentistsCount", activeClinicId] });
     } catch (err: any) {
       toast.error(err.message || "Failed to create clinician account");
     } finally {
@@ -361,7 +391,7 @@ function AdminDashboard() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Clinicians</SelectItem>
-                  {clinicians?.map((c) => (
+                  {clinicians?.map((c: any) => (
                     <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>
                   ))}
                 </SelectContent>

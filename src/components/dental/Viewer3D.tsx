@@ -63,14 +63,15 @@ export function Viewer3D() {
   return (
     <div className="relative h-full w-full">
       <Canvas
-        camera={{ position: [0, 10, 70], fov: 35 }}
+        camera={{ position: [0, 2, 35], fov: 40 }}
         gl={{ preserveDrawingBuffer: true, antialias: true }}
         dpr={[1, 2]}
       >
         <color attach="background" args={["#0b1220"]} />
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[10, 20, 15]} intensity={1.1} />
-        <directionalLight position={[-15, -5, -10]} intensity={0.3} color="#22d3ee" />
+        <ambientLight intensity={0.35} />
+        <directionalLight position={[15, 25, 20]} intensity={1.5} />
+        <directionalLight position={[-20, -5, -15]} intensity={0.4} color="#22d3ee" />
+        <directionalLight position={[0, -10, 10]} intensity={0.2} color="#ffffff" />
         <Suspense fallback={null}>
           <Scene canvasRef={canvasRef} />
           <Environment preset="studio" />
@@ -79,12 +80,11 @@ export function Viewer3D() {
           ref={controlsRef}
           enableDamping
           dampingFactor={0.08}
-          minDistance={20}
-          maxDistance={140}
+          minDistance={15}
+          maxDistance={80}
         />
       </Canvas>
 
-      {/* Minimal overlay controls */}
       <div className="absolute right-4 top-4 flex flex-col gap-2">
         <Button size="icon" variant="secondary" onClick={resetView} title="Reset view">
           <RotateCcw className="h-4 w-4" />
@@ -97,14 +97,6 @@ export function Viewer3D() {
       <div className="absolute bottom-4 left-4 select-none text-xs uppercase tracking-[0.18em] text-muted-foreground">
         Drag to orbit · Scroll to zoom · Click a tooth
       </div>
-
-      {/*
-        REAL MODELS:
-        Drop GLB files at public/models/upper-denture.glb and
-        public/models/lower-denture.glb with meshes named tooth_<FDI>,
-        gingiva_upper, gingiva_lower, denture_base. Then replace buildArchGroup
-        with useGLTF(...) and pass the loaded scene root to applyDentalData.
-      */}
     </div>
   );
 }
